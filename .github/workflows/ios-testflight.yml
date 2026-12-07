@@ -42,7 +42,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s' "$APPSTORE_API_PRIVATE_KEY" > "$RUNNER_TEMP/keys/AuthKey_${APPSTORE_API_KEY_ID}.p8"
 
-      - name: Archiv bauen (lokal signiert, mit Game-Center-Berechtigung)
+      - name: Archiv bauen + Game-Center-Berechtigung eintragen
         env:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
@@ -52,10 +52,14 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" PROVISIONING_PROFILE_SPECIFIER="" \
-            CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
             archive
+          # Xcode 26 erlaubt kein Ad-hoc-Signieren im Build: Berechtigungen deshalb direkt mit codesign eintragen.
+          # Beim Export wird die App danach richtig für den App Store signiert, die Berechtigungen bleiben erhalten.
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          if [ -d "$APP/Frameworks" ]; then find "$APP/Frameworks" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) -exec codesign --force --sign - {} \; ; fi
+          codesign --force --sign - --entitlements ios/App/App/App.entitlements "$APP"
           echo "--- Berechtigungen im Archiv:"
           codesign -d --entitlements - "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" 2>&1 | tee "$RUNNER_TEMP/arch-ent.txt"
           grep -q "game-center" "$RUNNER_TEMP/arch-ent.txt" || { echo "::error::Game-Center-Berechtigung fehlt im Archiv"; exit 1; }
