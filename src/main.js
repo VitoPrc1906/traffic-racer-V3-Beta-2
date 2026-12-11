@@ -18,18 +18,18 @@ const dbKey=k=>(calmMode&&CALM_PROFILE_KEYS.has(k)?'trv_calm_':'trv_')+k;
 const $=id=>document.getElementById(id),db={get(k,d){try{return JSON.parse(localStorage.getItem(dbKey(k)))??d}catch{return d}},set(k,v){localStorage.setItem(dbKey(k),JSON.stringify(v))}};
 calmMode=!!db.get('calmMode',false);
 const cars=[
-['HYPERCAR',0xe8edf4,0,1.55,'hypercar.glb'],
-['TRACK DAY',0xd72d35,500,1.45,'track-day-coupe.glb'],
-['MID ENGINE',0x238bd8,950,1.5,'mid-engine-sports-coupe.glb'],
-['WIDEBODY',0x343b4a,1600,1.4,'widebody-drift-coupe.glb'],
-['CLASSIC V8',0xc7fa35,2600,1.25,'classic-v8-fastback.glb'],
-['ELECTRIC',0xffa52b,4200,1.35,'electric-sports-saloon.glb'],
-['V12 GRAND',0xb8b8c8,5500,1.5,'v12-grand-coupe.glb'],
-['TARGA',0x36a89b,6500,1.4,'targa-sports-car.glb'],
-['RALLY',0xe8e0c5,7500,1.3,'rally-hatchback.glb'],
-['SUPER SALOON',0x5c6e91,9000,1.45,'super-saloon.glb'],
-['DRAG COUPE',0xc94b30,11000,1.6,'drag-coupe.glb'],
-['POCKET ROCKET',0x8bce62,14000,1.25,'pocket-rocket-hatch.glb']
+['AURORA X1',0xe8edf4,0,1.55,'hypercar.glb'],
+['SALERNO R',0xd72d35,500,1.45,'track-day-coupe.glb'],
+['POSITANO GT',0x238bd8,950,1.5,'mid-engine-sports-coupe.glb'],
+['VESUVIO WIDE',0x343b4a,1600,1.4,'widebody-drift-coupe.glb'],
+['AMALFI 68',0xc7fa35,2600,1.25,'classic-v8-fastback.glb'],
+['VOLTA E',0xffa52b,4200,1.35,'electric-sports-saloon.glb'],
+['CAPRI V12',0xb8b8c8,5500,1.5,'v12-grand-coupe.glb'],
+['RAVELLO TARGA',0x36a89b,6500,1.4,'targa-sports-car.glb'],
+['SORRENTO RALLY',0xe8e0c5,7500,1.3,'rally-hatchback.glb'],
+['NAPOLI S',0x5c6e91,9000,1.45,'super-saloon.glb'],
+['ETNA DRAG',0xc94b30,11000,1.6,'drag-coupe.glb'],
+['ISCHIA MINI',0x8bce62,14000,1.25,'pocket-rocket-hatch.glb']
 ];
 let credits=db.get('credits',0),/* ruhiger Modus: unendlich Credits (gespeicherter Kontostand bleibt unverändert) */owned=db.get('owned',[0]),chosen=db.get('chosen',0),best=db.get('best',0),score=0,velocity=0,nitro=100,nitroDisplay=100,steer=0,boost=false,jumpHeight=0,jumpVelocity=0,jumpCooldown=0,jumpTargets=0,playing=false,last=performance.now(),spawn=0,coinTimer=0,gyroBase=null,controlMode=db.get('controlMode','touch'),gyroListening=false,braking=false;
 function showCredits(){const t=calmMode?'∞':credits;$('coins').textContent=t;$('wallet').textContent=t}
@@ -236,6 +236,7 @@ async function loadCarModel(index){
   const clone=source.clone(true);
   /* Drehung eindeutig setzen: beim Kopieren wird 180° sonst oft als X=180°/Z=180° gespeichert (rotation.y = 0!) -> Verkehr stand verkehrt herum */
   clone.rotation.set(0,Math.PI,0);
+  clone.userData.carIndex=index;/* für den Werks-Look (garageStyle.js FACTORY) */
   clone.userData.rollingWheels=[];
   clone.traverse(o=>{
     if(o.isMesh){
@@ -1131,6 +1132,12 @@ function renderGfx(){
 let showFps=!!db.get('showFps',false);
 document.querySelectorAll('[data-gfx]').forEach(b=>b.onclick=()=>{gfxSetting=b.dataset.gfx;db.set('gfx',gfxSetting);applyGfx(gfxSetting==='auto'?(db.get('gfxAuto','high')||'high'):gfxSetting);renderGfx()});
 $('calmToggle').onclick=()=>{calmMode=!calmMode;db.set('calmMode',calmMode);loadProfile();renderGfx()};
+/* CREDITS & LIZENZEN (CC BY 4.0 verlangt Namensnennung der Automodelle) */
+$('openCredits').onclick=()=>$('creditsScreen').classList.remove('hidden');$('closeCredits').onclick=()=>$('creditsScreen').classList.add('hidden');
+/* ERSTER START: ruhigen oder normalen Modus wählen lassen (wird nur einmal gefragt, später in den Optionen änderbar) */
+function pickMode(calm){if(calmMode!==calm){calmMode=calm;db.set('calmMode',calmMode);loadProfile();renderGfx();}db.set('modeChosen',true);$('welcomeScreen').classList.add('hidden');}
+$('pickCalm').onclick=()=>pickMode(true);$('pickNormal').onclick=()=>pickMode(false);
+if(!db.get('modeChosen',false))$('welcomeScreen').classList.remove('hidden');
 /* Spielstand des jeweiligen Modus laden (Geld, Autos, Tuning, Lack) */
 function loadProfile(){credits=db.get('credits',0);owned=db.get('owned',[0]);upgrades=db.get('upgrades',{});let c=db.get('chosen',0);if(!owned.includes(c))c=owned[0]??0;chosen=c;setPlayerCar(chosen);$('carname').textContent=cars[chosen][0];showCredits();renderGarage();renderTuning();renderCustoms();}renderGfx();/* gespeicherte Einstellungen (u. a. ruhiger Modus) beim Start anwenden */
 $('fpsToggle').onclick=()=>{showFps=!showFps;db.set('showFps',showFps);renderGfx()};
@@ -1141,7 +1148,7 @@ function renderWeather(){document.querySelectorAll('[data-weather]').forEach(b=>
 document.querySelectorAll('[data-weather]').forEach(b=>b.onclick=()=>{atmo.setWeather(b.dataset.weather);db.set('weather',b.dataset.weather);renderWeather()});
 atmo.setWeather(WEATHERS[db.get('weather','day')]?db.get('weather','day'):'day');renderWeather();
 /* CODES: im Optionen-Menü einlösbar, jeder Code einmal. Gespeichert als Hash (Code steht nicht im Klartext im Quelltext). Eingelöst: trv_redeemedCodes */
-{const vs=document.querySelector('.hub-brand small');if(vs&&typeof __BUILD__!=='undefined')vs.textContent+=' · V '+__BUILD__;}/* Versionsstempel */
+{const vs=document.querySelector('.hub-brand small');if(vs&&typeof __BUILD__!=='undefined'&&import.meta.env.BASE_URL!=='./')vs.textContent+=' · V '+__BUILD__;}/* Versionsstempel */
 const REDEEM_CODES={ed864167:{credits:1000000,reuse:true},c5708ab4:{credits:1000000,reuse:true}};/* reuse: Entwickler-Codes, beliebig oft einlösbar */
 const codeHash=s=>{let x=0x811c9dc5;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(16)};
 function redeemCode(){const inp=$('codeInput'),raw=(inp.value||'').trim().toLowerCase().replace(/\s+/g,'');if(!raw)return;const h=codeHash(raw),c=REDEEM_CODES[h],used=db.get('redeemedCodes',{});

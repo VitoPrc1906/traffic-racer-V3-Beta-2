@@ -302,6 +302,19 @@ const T = [
   ['Sprint-Gold', 'Sprint gold', 'Oro nello sprint'], ['Gold im 5-km-Sprint', 'Gold in the 5 km sprint', 'Oro nello sprint da 5 km'],
   ['Adrenalin', 'Adrenaline', 'Adrenalina'], ['Überlebe 120 s im Rush', 'Survive 120 s in Rush', 'Sopravvivi 120 s in Rush'],
   ['Tagessieger', 'Daily winner', 'Vincitore del giorno'], ['Schaffe eine Tages-Challenge', 'Complete a daily challenge', 'Completa una sfida del giorno'],
+  // Willkommen + Credits
+  ['WILLKOMMEN', 'WELCOME', 'BENVENUTO'],
+  ['WIE MÖCHTEST DU FAHREN?', 'HOW DO YOU WANT TO DRIVE?', 'COME VUOI GUIDARE?'],
+  ['Wenig Reize: keine Blitze, kein Blaulicht, weniger Zeitdruck, Unfälle beenden das Rennen nie. Gemacht für reizempfindliche Spieler, z. B. mit Autismus.', 'Low stimulation: no lightning, no flashing police lights, less time pressure, crashes never end the race. Made for players with sensory sensitivities, e.g. autism.', 'Pochi stimoli: niente fulmini, niente lampeggianti, meno pressione del tempo, gli incidenti non terminano mai la gara. Pensata per giocatori con sensibilità sensoriale, ad es. autismo.'],
+  ['NORMALER MODUS', 'NORMAL MODE', 'MODALITÀ NORMALE'],
+  ['Volles Tempo, Polizei-Verfolgungen, Wetter und alle Effekte.', 'Full speed, police chases, weather and all effects.', 'Velocità massima, inseguimenti della polizia, meteo e tutti gli effetti.'],
+  ['Du kannst das jederzeit in den Optionen ändern.', 'You can change this anytime in the options.', 'Puoi cambiarlo in qualsiasi momento nelle opzioni.'],
+  ['CREDITS & LIZENZEN', 'CREDITS & LICENSES', 'CREDITI E LICENZE'],
+  ['SPIEL', 'GAME', 'GIOCO'],
+  ['Idee, Programmierung, Welten, Fahrzeug-Lackierungen, Musik und Sounds: Vito Porcelli', 'Concept, programming, worlds, car liveries, music and sounds: Vito Porcelli', 'Idea, programmazione, mondi, livree delle auto, musica e suoni: Vito Porcelli'],
+  ['3D-AUTOMODELLE', '3D CAR MODELS', 'MODELLI 3D DELLE AUTO'],
+  ['KARTENDATEN', 'MAP DATA', 'DATI CARTOGRAFICI'],
+  ['SOFTWARE & SCHRIFTEN', 'SOFTWARE & FONTS', 'SOFTWARE E FONT'],
 ];
 
 // Texte mit Zahlen (ganze Textzeile)

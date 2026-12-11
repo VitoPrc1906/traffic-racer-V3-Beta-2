@@ -560,3 +560,11 @@ body.calm .wanted.pulse,body.calm #runTimer.low{animation:none!important}
 /* Ruhiger Modus: Neon Tokyo gesperrt (zu viele Licht-Reize) */
 body.calm .map-grid button.map-neon{position:relative;filter:grayscale(1) brightness(.6);cursor:not-allowed}
 body.calm .map-grid button.map-neon::after{content:'🔒 IM RUHIGEN MODUS GESPERRT';position:absolute;inset:auto;left:50%;top:18px;z-index:2;width:auto;height:auto;transform:translateX(-50%);padding:6px 10px;border-radius:8px;background:#000c;color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+/* Erster Start: Modus-Auswahl */
+#welcomeScreen,#creditsScreen{z-index:20}
+.welcome{text-align:center}.welcome h2{font:800 38px 'Barlow Condensed';margin:8px 0 14px}
+.mode-pick{display:block;width:100%;margin-top:12px;padding:18px;text-align:left;border-radius:12px;border:1px solid #ffffff30;background:#182638;color:#fff;cursor:pointer}
+.mode-pick b{display:block;font:800 24px 'Barlow Condensed';letter-spacing:1px}
+.mode-pick small{display:block;margin-top:6px;color:#b9c4d2;font-size:12px;line-height:1.5}
+.mode-pick.calm-pick{border-color:#7fe0a8;background:#14302a}
+.credits .hint-small{font-size:11px;line-height:1.6}

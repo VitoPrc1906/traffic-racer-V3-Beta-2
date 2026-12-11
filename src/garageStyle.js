@@ -570,8 +570,73 @@ function addBodyKit(root, M, st, rest) {
   root.add(g);
 }
 
+// ---------- WERKS-LOOK „NEON COAST EDITION“ ----------
+// Jedes Auto hat ab Werk eine eigene Lackierung, Ausstattung und eine Neon-Signaturlinie (Seiten + Front-/Heck-Leuchtband).
+// Werte gelten nur, solange der Spieler in der Kategorie nichts Eigenes gewählt hat. Die Signaturlinie ist immer da.
+// [Lackfarbe, Finish, Streifen-Typ, Streifenfarbe, Felgen-Design, Felgenfarbe, Spoiler, Kit-Teile, Neon-Signatur]
+const FACTORY = [
+  ['#f2f0ea', 'pearl',    2, '#19c8ff', 1, ['#16171a', 'gloss'],    0, ['splitter', 'diffuser'], '#19e6ff'], // AURORA X1
+  ['#c4121d', 'gloss',    1, '#f4f4f0', 2, ['#111214', 'matte'],    2, ['splitter', 'skirts'],   '#ff3b5c'], // SALERNO R
+  ['#0b6e74', 'metallic', 0, '',        3, ['#d4a537', 'metallic'], 1, ['skirts'],               '#2affd2'], // POSITANO GT
+  ['#3a3f46', 'matte',    2, '#ff6a00', 2, ['#111214', 'gloss'],    3, ['splitter', 'skirts', 'diffuser'], '#ff7a1a'], // VESUVIO WIDE
+  ['#0d1d4a', 'gloss',    1, '#f2f0ea', 2, ['#dfe5ec', 'chrome'],   0, [],                       '#7aa8ff'], // AMALFI 68
+  ['#f2f0ea', 'gloss',    1, '#19c8ff', 1, ['#9aa3ad', 'metallic'], 1, ['diffuser'],             '#19c8ff'], // VOLTA E
+  ['#5a1a9e', 'metallic', 0, '',        3, ['#16171a', 'gloss'],    1, ['splitter'],             '#c26bff'], // CAPRI V12
+  ['#ffcc00', 'gloss',    1, '#111214', 2, ['#111214', 'matte'],    0, ['skirts'],               '#ffe14a'], // RAVELLO TARGA
+  ['#14b86a', 'gloss',    2, '#f2f0ea', 2, ['#f2f0ea', 'gloss'],    2, ['scoop', 'skirts'],      '#8bff1a'], // SORRENTO RALLY
+  ['#1d5bff', 'metallic', 1, '#f2f0ea', 3, ['#3a3f46', 'metallic'], 1, ['splitter', 'skirts'],   '#4d8bff'], // NAPOLI S
+  ['#ff6a00', 'gloss',    2, '#111214', 1, ['#111214', 'gloss'],    3, ['scoop', 'diffuser'],    '#ffb000'], // ETNA DRAG
+  ['#ff2d8a', 'gloss',    1, '#f2f0ea', 2, ['#f2f0ea', 'gloss'],    1, ['skirts'],               '#ff4fd8'], // ISCHIA MINI
+];
+function carIndexOf(root) { let idx = null; root.traverse(o => { if (idx === null && Number.isInteger(o.userData?.carIndex)) idx = o.userData.carIndex; }); return idx; }
+function factoryFill(st, F) {
+  if (!st.paint.c && st.paint.f === 'stock') st.paint = { c: F[0], f: F[1] };
+  if (!st.stripe.t && F[2]) st.stripe = { t: F[2], c: F[3] };
+  if (!st.rimDesign) st.rimDesign = F[4];
+  if (!st.rim.c && st.rim.f === 'stock') st.rim = { c: F[5][0], f: F[5][1] };
+  if (!st.spoiler) st.spoiler = F[6];
+  for (const k of F[7]) st[k] = 1;
+}
+// Neon-Signaturlinie: tastet die Karosserie mit Strahlen ab und legt eine dünne Leuchtröhre direkt auf die Oberfläche
+function addSignature(root, M, color) {
+  const g = new THREE.Group(); g.userData.styleAddon = true;
+  const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color), toneMapped: false });
+  const H = M.box.max.y - M.box.min.y, L = M.length, z0 = M.box.min.z, z1 = M.box.max.z;
+  const tube = pts => {
+    if (pts.length < 3) return;
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 3, .014, 6, false), mat);
+    m.userData.styleAddon = true; g.add(m);
+  };
+  // Treffer zu zusammenhängenden Stücken verbinden (Lücken = Radhaus, Tür-Spalt …)
+  const run = (samples, maxJump) => {
+    let seg = [], prev = null;
+    for (const p of samples) {
+      if (!p || (prev && p.distanceTo(prev) > maxJump)) { tube(seg); seg = []; prev = null; if (!p) continue; }
+      seg.push(p); prev = p;
+    }
+    tube(seg);
+  };
+  const out = (hit, n) => hit ? hit.p.clone().addScaledVector(n, .012) : null;
+  // Seiten: Gürtellinie knapp unter den Fenstern
+  const ys = M.box.min.y + H * .5;
+  for (const sg of [-1, 1]) {
+    const n = new THREE.Vector3(sg, 0, 0), d = new THREE.Vector3(-sg, 0, 0), sm = [];
+    for (let i = 0; i <= 40; i++) { const z = z0 + L * (.1 + .8 * i / 40); sm.push(out(M.probe(new THREE.Vector3(sg * (M.width + 1), ys, z), d), n)); }
+    run(sm, .25);
+  }
+  // Front (−z) und Heck (+z): Leuchtband quer über das Auto
+  for (const [zs, sg, yf] of [[z0 - 1, 1, .42], [z1 + 1, -1, .55]]) {
+    const n = new THREE.Vector3(0, 0, -sg), d = new THREE.Vector3(0, 0, sg), sm = [];
+    for (let i = 0; i <= 24; i++) { const x = M.width * (-.36 + .72 * i / 24); sm.push(out(M.probe(new THREE.Vector3(x, M.box.min.y + H * yf, zs), d), n)); }
+    run(sm, .2);
+  }
+  root.add(g);
+}
+
 export function applyCarStyle(player, rawStyle = {}) {
   const st = normalizeStyle(rawStyle);
+  const factory = FACTORY[carIndexOf(player)];
+  if (factory) factoryFill(st, factory);
   player.userData.styleRoot = true;
   player.updateMatrixWorld(true);
   const paintFin = st.paint.f !== 'stock' ? FINISHES[st.paint.f] : null, rimFin = st.rim.f !== 'stock' ? FINISHES[st.rim.f] : null;
@@ -635,6 +700,7 @@ export function applyCarStyle(player, rawStyle = {}) {
   if (st.spoiler) addSpoiler(player, M, st.spoiler);
   if (st.neon) addNeon(player, M, st.neon);
   if (st.splitter || st.skirts || st.diffuser || st.scoop) addBodyKit(player, M, st, rest);
+  if (factory) addSignature(player, M, st.neon || factory[8]);
 }
 
 // ---------- 3D-Garage ----------
